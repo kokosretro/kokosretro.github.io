@@ -216,7 +216,7 @@
 </style></head><body><div class="shell"><header class="top"><nav id="nav"><button onclick="go('home')">INICIO</button><button onclick="go('stock')">STOCK</button><button onclick="go('order')">BAJO PEDIDO</button><div id="socialMobile" class="socials mobile-socials"></div></nav><div class="logo" onclick="go('home')">KOKOS<br>RETRO</div><div id="socialTop" class="top-socials socials"></div><button class="hamb" onclick="document.getElementById('nav').classList.toggle('open')" aria-label="Abrir menú">☰</button></header><main id="app"></main><footer class="footer"><div class="footer-nav"><a href="#home">INICIO</a><a href="#stock">STOCK</a><a href="#order">BAJO PEDIDO</a></div><div class="logo footer-logo">KOKOS<br>RETRO</div><div id="socialFooter" class="socials footer-socials"></div></footer><section class="kokos-legal" aria-label="Aviso legal y propiedad intelectual"><div class="kokos-legal__inner"><p><strong>Aviso legal y propiedad intelectual.</strong> © 2026 Kokos Retro. Todos los derechos reservados. Kokos Retro es una tienda independiente y no mantiene afiliación, patrocinio ni relación comercial oficial con clubes, selecciones deportivas o fabricantes, salvo que se indique expresamente lo contrario. Los nombres, escudos, logotipos y marcas de terceros pertenecen a sus respectivos titulares. Su mención o exhibición no implica patrocinio, asociación ni autorización por parte de dichos titulares.</p></div></section><div class="bottomnav"><button onclick="go('home')">INICIO</button><button onclick="go('stock')">STOCK</button><button onclick="go('order')">BAJO PEDIDO</button></div></div><div id="overlay"></div><script>
 const IMG={jersey:'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=900',stadium:'https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=900',jacket:'https://images.unsplash.com/photo-1544923246-77307dd654cb?w=900',ball:'https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d?w=900'};
 const DEFAULT={settings:{whatsapp:'',instagram:'',tiktok:'',facebook:'',youtube:'',navColor:'#05254a',hero:'',homeTitle:'NO ES SOLO UNA CAMISETA. ES FÚTBOL.',stockCover:'',orderCover:''},products:[{id:'demo1',name:'AC MILAN 2006/07 (EJEMPLO)',version:'retro',price:40,description:'Producto de demostración. Sustituye imágenes, precio y disponibilidad con tus datos reales.',images:[IMG.jersey,IMG.stadium],stock:{S:0,M:2,L:1,XL:0,'2XL':0},visible:true},{id:'demo2',name:'CAMISETA PLAYER (EJEMPLO)',version:'player',price:40,description:'Producto de demostración.',images:[IMG.ball],stock:{S:1,M:0,L:2,XL:1,'2XL':0},visible:true}],catalogs:[{id:'rompe',name:'ROMPEVIENTOS',type:'detail',price:50,description:'Modelos de rompevientos de diferentes equipos y temporadas. Fotografías de referencia; elige el modelo en el catálogo externo.',images:[IMG.jacket,IMG.stadium],url:'',visible:true},{id:'nuevos',name:'NUEVOS MODELOS',type:'external',price:'',images:[IMG.jersey],url:'',visible:true},{id:'oasis',name:'OASIS / TOTAL 90',type:'external',price:'',images:[IMG.ball],url:'',visible:true},{id:'nba',name:'NBA',type:'external',price:'',images:[IMG.stadium],url:'',visible:true},{id:'selecciones',name:'SELECCIONES',type:'external',price:'',images:[IMG.jersey],url:'',visible:true},{id:'liga',name:'LA LIGA',type:'external',price:'',images:[IMG.ball],url:'',visible:true},{id:'premier',name:'PREMIER LEAGUE',type:'external',price:'',images:[IMG.stadium],url:'',visible:true},{id:'serie',name:'SERIE A',type:'external',price:'',images:[IMG.jersey],url:'',visible:true},{id:'bundes',name:'BUNDESLIGA',type:'external',price:'',images:[IMG.ball],url:'',visible:true},{id:'ligue',name:'LIGUE 1',type:'external',price:'',images:[IMG.stadium],url:'',visible:true}]};
-let data;try{data=JSON.parse(localStorage.getItem('kokosretro_v1'))||structuredClone(DEFAULT);data.settings={...DEFAULT.settings,...(data.settings||{})}}catch(e){data=structuredClone(DEFAULT)};let currentSize='M',currentVersion='retro',currentImage=0,adminTab='products',editing=null;const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const save=()=>localStorage.setItem('kokosretro_v1',JSON.stringify(data));const image=(s)=>esc(kokosV86R2(s||IMG.ball));function go(route){if(location.hash==='#'+route){render(false)}else{location.hash=route}window.scrollTo(0,0);$('nav').classList.remove('open')}function goBack(){let r=decodeURIComponent(location.hash.slice(1)||'home');if(r.startsWith('product/')){go('catalog/'+currentVersion+'/'+currentSize);return}if(r.startsWith('catalog/')){go('stock');return}if(r.startsWith('order-detail/')){go('order');return}if(r==='stock'||r==='order'){go('home');return}history.back()}function button(label,fn,cls=''){return `<button class="btn ${cls}" onclick="${fn}">${label}</button>`}function tiles(items,kind){if(!items.length)return '<div class="empty">Todavía no hay elementos disponibles.</div>';return `<div class="grid">${items.map(x=>`<button class="tile ${kind==='catalog'?'catalog-cover-tile':'product-tile'}" ${kind==='catalog'?`data-catalog-id="${esc(x.id)}"`: ''} onclick="${kind==='catalog'?`openCatalog('${x.id}')`:`go('product/${x.id}')`}"><img loading="lazy" decoding="async" src="${image(k69ThumbUrl(x.images?.[0]))}" alt=""><span class="info"><strong>${esc(x.name)}</strong>${x.price!==''&&x.price!=null?`<small>$ ${esc(x.price)} USD</small>`:''}</span><span class="arrow">→</span></button>`).join('')}</div>`}function guide(){let player=currentVersion==='player',rows=player?[['S','160–165','71','94'],['M','160–170','73','98'],['L','170–175','75','102'],['XL','175–180','77','106'],['2XL','180–185','79','110']]:[['S','55–65','165–170','69','100'],['M','65–75','170–175','73','104'],['L','75–85','175–180','76','110'],['XL','85–95','180–185','79','112'],['2XL','95–105','185–190','81','114']];$('overlay').innerHTML=`<div class="modal" onclick="closeModal(event)"><div class="modal-box"><div class="modal-head"><h2>GUÍA DE TALLAS · ${player?'PLAYER':'RETRO / FAN'}</h2><button class="close" onclick="closeModal()">×</button></div><p class="size-guide-highlight"><span class="size-guide-highlight-icon">!</span><strong>${player?'RECOMENDABLE 1 TALLA MÁS A LA QUE USAS':'TALLAS INTERNACIONALES'}</strong></p><table><thead><tr>${(player?['Talla','Estatura','Largo','Pecho']:['Talla','Peso','Estatura','Largo','Pecho']).map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="small">Medidas de referencia facilitadas por Kokos Retro.</p></div></div>`}function closeModal(e){if(!e||e.target.classList.contains('modal'))$('overlay').innerHTML=''}function gallery(obj){let imgs=obj.images?.filter(Boolean)||[];return `<div class="gallery-wrap"><div class="gallery-stage"><img decoding="async" class="main-photo" onclick="mainPhotoClick()" ontouchstart="galleryTouchStart(event)" ontouchend="galleryTouchEnd(event)" id="mainimg" src="${image(imgs[currentImage]||imgs[0])}" alt="${esc(obj.name)}">${imgs.length>1?`<button class="gallery-arrow gallery-prev" type="button" aria-label="Fotografía anterior" onclick="moveGallery(-1)">&#10094;</button><button class="gallery-arrow gallery-next" type="button" aria-label="Fotografía siguiente" onclick="moveGallery(1)">&#10095;</button>`:""}</div><div class="thumbs">${imgs.map((s,i)=>`<button class="${i===currentImage?'selected':''}" onclick="selectImg(${i})"><img loading="lazy" decoding="async" src="${image(k69ThumbUrl(s))}" data-k69-original="${image(s)}" onerror="if(this.src!==this.dataset.k69Original){this.src=this.dataset.k69Original}" alt="Foto ${i+1}"></button>`).join('')}</div></div>`}function selectImg(i){
+let data;try{data=JSON.parse(localStorage.getItem('kokosretro_v1'))||structuredClone(DEFAULT);data.settings={...DEFAULT.settings,...(data.settings||{})}}catch(e){data=structuredClone(DEFAULT)};let currentSize='M',currentVersion='retro',currentImage=0,adminTab='products',editing=null;const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const save=()=>localStorage.setItem('kokosretro_v1',JSON.stringify(data));const image=(s)=>esc(kokosV86R2(s||IMG.ball));function go(route){if(location.hash==='#'+route){render(false)}else{location.hash=route}window.scrollTo(0,0);$('nav').classList.remove('open')}function goBack(){let r=decodeURIComponent(location.hash.slice(1)||'home');if(r.startsWith('product/')){go('catalog/'+currentVersion+'/'+currentSize);return}if(r.startsWith('catalog/')){go('stock');return}if(r.startsWith('order-detail/')){go('order');return}if(r==='stock'||r==='order'){go('home');return}history.back()}function button(label,fn,cls=''){return `<button class="btn ${cls}" onclick="${fn}">${label}</button>`}function tiles(items,kind){if(!items.length)return '<div class="empty">Todavía no hay elementos disponibles.</div>';return `<div class="grid">${items.map(x=>`<button class="tile ${kind==='catalog'?'catalog-cover-tile':'product-tile'}" ${kind==='catalog'?`data-catalog-id="${esc(x.id)}"`: ''} onclick="${kind==='catalog'?`openCatalog('${x.id}')`:`go('product/${x.id}')`}"><img loading="lazy" decoding="async" src="${image(x.images?.[0])}" alt=""><span class="info"><strong>${esc(x.name)}</strong>${x.price!==''&&x.price!=null?`<small>$ ${esc(x.price)} USD</small>`:''}</span><span class="arrow">→</span></button>`).join('')}</div>`}function guide(){let player=currentVersion==='player',rows=player?[['S','160–165','71','94'],['M','160–170','73','98'],['L','170–175','75','102'],['XL','175–180','77','106'],['2XL','180–185','79','110']]:[['S','55–65','165–170','69','100'],['M','65–75','170–175','73','104'],['L','75–85','175–180','76','110'],['XL','85–95','180–185','79','112'],['2XL','95–105','185–190','81','114']];$('overlay').innerHTML=`<div class="modal" onclick="closeModal(event)"><div class="modal-box"><div class="modal-head"><h2>GUÍA DE TALLAS · ${player?'PLAYER':'RETRO / FAN'}</h2><button class="close" onclick="closeModal()">×</button></div><p class="size-guide-highlight"><span class="size-guide-highlight-icon">!</span><strong>${player?'RECOMENDABLE 1 TALLA MÁS A LA QUE USAS':'TALLAS INTERNACIONALES'}</strong></p><table><thead><tr>${(player?['Talla','Estatura','Largo','Pecho']:['Talla','Peso','Estatura','Largo','Pecho']).map(t=>`<th>${t}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="small">Medidas de referencia facilitadas por Kokos Retro.</p></div></div>`}function closeModal(e){if(!e||e.target.classList.contains('modal'))$('overlay').innerHTML=''}function gallery(obj){let imgs=obj.images?.filter(Boolean)||[];return `<div class="gallery-wrap"><div class="gallery-stage"><img decoding="async" class="main-photo" onclick="mainPhotoClick()" ontouchstart="galleryTouchStart(event)" ontouchend="galleryTouchEnd(event)" id="mainimg" src="${image(imgs[currentImage]||imgs[0])}" alt="${esc(obj.name)}">${imgs.length>1?`<button class="gallery-arrow gallery-prev" type="button" aria-label="Fotografía anterior" onclick="moveGallery(-1)">&#10094;</button><button class="gallery-arrow gallery-next" type="button" aria-label="Fotografía siguiente" onclick="moveGallery(1)">&#10095;</button>`:""}</div><div class="thumbs">${imgs.map((s,i)=>`<button class="${i===currentImage?'selected':''}" onclick="selectImg(${i})"><img loading="lazy" decoding="async" src="${image(k69ThumbUrl(s))}" data-k69-original="${image(s)}" onerror="if(this.src!==this.dataset.k69Original){this.src=this.dataset.k69Original}" alt="Foto ${i+1}"></button>`).join('')}</div></div>`}function selectImg(i){
   const thumbs=[...document.querySelectorAll('.gallery-wrap .thumbs button')];
   if(!thumbs.length)return;
   currentImage=(i+thumbs.length)%thumbs.length;
@@ -3804,6 +3804,326 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     align-self:center!important;
     margin:0!important;
   }
+}
+</style>
+
+<!-- V123: Guardado conjunto del orden privado + accesos claros a catálogos.
+     No modifica productos, promociones ni el sistema de publicación. -->
+<style>
+/* Inicio: las dos tarjetas de acceso conservan exactamente su espacio, pero son botones claros. */
+#app .kokos-v123-home-access{min-height:190px!important;aspect-ratio:1.75/1!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:15px!important;padding:20px!important;background:#2267ee!important;color:white!important;border:0!important;text-align:center!important;box-sizing:border-box!important;cursor:pointer!important}
+#app .kokos-v123-home-access:nth-child(2){background:#083157!important}
+#app .kokos-v123-home-access img{display:none!important}
+#app .kokos-v123-home-access .info{position:static!important;inset:auto!important;background:none!important;padding:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:13px!important;transform:none!important;text-shadow:none!important}
+#app .kokos-v123-home-access .info strong{font-size:clamp(18px,2.3vw,30px)!important;line-height:1.12!important;color:white!important}
+#app .kokos-v123-home-access .info small{display:inline-flex!important;justify-content:center!important;align-items:center!important;min-height:46px!important;padding:11px 20px!important;border-radius:8px!important;background:#ffbf00!important;color:#071e36!important;font-size:clamp(12px,1.25vw,16px)!important;font-weight:900!important;letter-spacing:.2px!important;box-shadow:0 3px 0 #ca9600!important}
+/* Stock: se conservan las portadas; se añade una llamada a la acción grande y visible. */
+#app .kokos-v123-stock-access .info{pointer-events:none!important}
+#app .kokos-v123-stock-access .kokos-v123-stock-cta{display:inline-flex!important;align-items:center!important;justify-content:center!important;margin-top:9px!important;background:#ffbf00!important;color:#071e36!important;padding:10px 17px!important;border-radius:7px!important;font-size:clamp(11px,1.2vw,15px)!important;font-weight:900!important;line-height:1.2!important;text-shadow:none!important;box-shadow:0 2px 6px #001b3055!important}
+@media(max-width:700px){#app .kokos-v123-home-access{min-height:150px!important;aspect-ratio:1.5/1!important;padding:13px!important}#app .kokos-v123-home-access .info strong{font-size:clamp(14px,4vw,19px)!important}#app .kokos-v123-home-access .info small{font-size:11px!important;min-height:38px!important;padding:8px 10px!important}#app .kokos-v123-stock-access .kokos-v123-stock-cta{font-size:12px!important}}
+</style>
+<script>
+(function(){
+ 'use strict';
+ // V128 — el orden de cada talla es independiente. Se guardan todas las modificaciones juntas.
+ let active=false, busy=false, globalOrder=null, originalGlobal=null, sizeOrders={}, originalSizes={};
+ let lastContext='', draftInitialized=false;
+ const SIZES=['S','M','L','XL','2XL'];
+ const sizeKey=(cat,size)=>cat+':'+size;
+ const ids=(kind)=> (kind==='products'?data.products:data.catalogs).map(p=>String(p.id));
+ const validOrder=(values,allowed)=>{
+   const set=new Set(allowed.map(String)),seen=new Set();
+   return [...(Array.isArray(values)?values:[]),...allowed].map(String)
+     .filter(id=>set.has(id)&&!seen.has(id)&&seen.add(id));
+ };
+ const eligible=(cat,size)=>data.products.filter(p=>p.version===cat&&Number(p.stock?.[size]||0)>0).map(p=>String(p.id));
+ const categoryIds=(kind,cat)=> (kind==='catalogs'?data.catalogs:data.products.filter(p=>p.version===cat)).map(p=>String(p.id));
+ const keyNow=()=>adminTab==='catalogs'?'catalogs':sizeKey(kokosOrganizeCategory,kokosV27Size);
+ const isSized=()=>adminTab==='products'&&kokosOrganizeCategory!=='varios'&&kokosV27Size!=='all';
+ function normalize(){
+   if(!globalOrder)return;
+   globalOrder.products=validOrder(globalOrder.products,ids('products'));
+   globalOrder.catalogs=validOrder(globalOrder.catalogs,ids('catalogs'));
+   for(const cat of ['player','retro'])for(const size of SIZES){
+     const key=sizeKey(cat,size),allowed=eligible(cat,size);
+     sizeOrders[key]=validOrder(sizeOrders[key]||globalOrder.products.filter(id=>allowed.includes(id)),allowed);
+   }
+ }
+ function init(){
+   globalOrder={products:validOrder(kokosPublicOrder.products,ids('products')),catalogs:validOrder(kokosPublicOrder.catalogs,ids('catalogs'))};
+   const draft=window.kokosV127PersistedSizes||{};
+   sizeOrders={};
+   for(const cat of ['player','retro'])for(const size of SIZES){
+     const key=sizeKey(cat,size),allowed=eligible(cat,size);
+     sizeOrders[key]=validOrder(draft[key]||globalOrder.products.filter(id=>allowed.includes(id)),allowed);
+   }
+   normalize();
+   originalGlobal={products:[...globalOrder.products],catalogs:[...globalOrder.catalogs]};
+   originalSizes=JSON.parse(JSON.stringify(sizeOrders));
+   active=true;draftInitialized=false;lastContext='';
+ }
+ function changed(){
+   if(!active)return false;
+   if(['products','catalogs'].some(k=>globalOrder[k].join('|')!==originalGlobal[k].join('|')))return true;
+   return Object.keys(sizeOrders).some(k=>sizeOrders[k].join('|')!==(originalSizes[k]||[]).join('|'));
+ }
+ function orderForContext(){
+   normalize();
+   const kind=adminTab,cat=kokosOrganizeCategory,full=categoryIds(kind,cat),allow=new Set(full);
+   if(isSized()){
+     const k=sizeKey(cat,kokosV27Size),head=sizeOrders[k]||[];
+     const seen=new Set(head);
+     return [...head,...globalOrder.products.filter(id=>allow.has(id)&&!seen.has(id))];
+   }
+   return globalOrder[kind].filter(id=>allow.has(id));
+ }
+ function sync(){
+   if(!active)init();
+   kokosOrganizeDraft=orderForContext();
+   kokosOrganizeDirty=changed();
+   lastContext=keyNow();draftInitialized=true;
+ }
+ function capture(){
+   if(!active||!draftInitialized||!kokosOrganizeMode||!['products','catalogs'].includes(adminTab))return;
+   // Los elementos ocultos por una búsqueda o por la talla no cambian de posición.
+   const selection=new Set(kokosV27Filtered().map(p=>String(p.id)));
+   const proposed=kokosOrganizeDraft.map(String).filter(id=>selection.has(id));
+   if(proposed.length!==selection.size||new Set(proposed).size!==selection.size)return;
+   const k=lastContext;
+   const isSizeContext=k!=='catalogs'&&/^(player|retro):(S|M|L|XL|2XL)$/.test(k);
+   if(isSizeContext){
+     const allowed=eligible(...k.split(':')),all=sizeOrders[k]||[];
+     const visible=new Set(allowed.filter(id=>selection.has(id)));
+     const next=proposed.filter(id=>visible.has(id));
+     if(next.length!==visible.size)return;
+     let j=0;
+     sizeOrders[k]=validOrder(all,allowed).map(id=>visible.has(id)?next[j++]:id);
+   }else{
+     const kind=k==='catalogs'?'catalogs':'products';
+     let j=0;
+     globalOrder[kind]=globalOrder[kind].map(id=>selection.has(id)?proposed[j++]:id);
+   }
+   kokosOrganizeDirty=changed();
+ }
+ function refresh(){
+   // El arrastre ya cambió kokosOrganizeDraft: capturarlo antes de redibujar.
+   capture();sync();kokosV27Repaint();
+ }
+ const oldOpen=kokosOrganizerOpen;
+ kokosOrganizerOpen=function(){init();kokosV27Size='all';kokosV27Query='';oldOpen();sync();render(false);};
+ kokosOrganizerReset=function(){
+   if(!active)init();
+   normalize();sync();kokosOrganizeSelected.clear();kokosOrganizeAnchor=null;
+ };
+ kokosOrganizerCategory=function(cat){
+   if(!kokosOrganizerCategories[adminTab]?.some(c=>c[0]===cat))return;
+   capture();kokosOrganizeCategory=cat;
+   if(cat==='varios')kokosV27Size='all';
+   kokosOrganizeSelected.clear();kokosOrganizeAnchor=null;sync();render(false);
+ };
+ kokosOrganizerRefresh=refresh;
+ kokosV27SetSize=function(value){
+   capture();kokosV27Size=value;kokosAdminVisibleLimit=12;
+   kokosOrganizeSelected.clear();kokosOrganizeAnchor=null;sync();render(false);
+ };
+ kokosV27Search=function(value){
+   capture();kokosV27Query=value;kokosAdminVisibleLimit=12;
+   kokosOrganizeSelected.clear();kokosOrganizeAnchor=null;sync();kokosV27Repaint();
+ };
+ // Al abrir un producto nuevo después de guardar, se conserva el contexto del administrador.
+ const previousNew=kokosV27New;
+ kokosV27New=function(){
+   capture();
+   if(changed())return alert('Tienes movimientos pendientes. Guarda TODO EL ORDEN EN BORRADOR antes de añadir el producto, para no perderlos.');
+   previousNew();
+ };
+ kokosOrganizerClose=function(){
+   capture();
+   if(changed()&&!confirm('¿Descartar los cambios de orden que todavía no has guardado?'))return;
+   init();kokosOrganizeSelected.clear();kokosOrganizeAnchor=null;sync();render(false);
+ };
+ kokosOrganizerSave=async function(){
+   if(!isLogged())return alert('Inicia sesión como administrador.');
+   if(busy)return;
+   capture();normalize();
+   if(!changed())return alert('No hay cambios de orden pendientes por guardar.');
+   busy=true;
+   const btn=document.querySelector('.kokos-organizer-toolbar button.blue');
+   if(btn){btn.disabled=true;btn.textContent='GUARDANDO TODO EL ORDEN...';}
+   try{
+     const liveP=ids('products'),liveC=ids('catalogs');
+     for(const [kind,live] of [['products',liveP],['catalogs',liveC]]){
+       if(globalOrder[kind].length!==live.length||new Set(globalOrder[kind]).size!==live.length)
+         throw Error('La lista de '+kind+' cambió. Actualiza el panel y vuelve a guardar.');
+     }
+     const settings=await sbTable('site_settings'),st=settings[0];
+     if(!st?.id)throw Error('No se encontró el borrador de configuración.');
+     // Guarda los tres órdenes en UNA sola actualización del borrador.
+     const content={...(st.content||{}),
+       productDisplayOrder:[...globalOrder.products],
+       catalogDisplayOrder:[...globalOrder.catalogs],
+       productDisplayOrderBySize:JSON.parse(JSON.stringify(sizeOrders))};
+     const updated=await sbRequest('/rest/v1/site_settings?id=eq.'+encodeURIComponent(st.id)+'&select=id,content',{
+       method:'PATCH',auth:true,headers:{Prefer:'return=representation'},body:{content}});
+     if(!Array.isArray(updated)||updated.length!==1)throw Error('Supabase no confirmó el guardado.');
+     const exact=updated[0].content||{};
+     // Supabase almacena content como JSONB: puede reordenar las CLAVES del objeto,
+     // sin alterar en absoluto las posiciones de productos dentro de los ARRAYS.
+     // Comparar JSON.stringify(objeto) provocaba un falso error de guardado.
+     const same=(a,b)=>{
+       if(Array.isArray(a)||Array.isArray(b))return Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((x,i)=>same(x,b[i]));
+       if(a&&b&&typeof a==='object'&&typeof b==='object'){
+         const keys=Object.keys(a),other=Object.keys(b);
+         return keys.length===other.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(b,k)&&same(a[k],b[k]));
+       }
+       return a===b;
+     };
+     if(!same(exact.productDisplayOrder,content.productDisplayOrder)||
+        !same(exact.catalogDisplayOrder,content.catalogDisplayOrder)||
+        !same(exact.productDisplayOrderBySize,content.productDisplayOrderBySize))
+       throw Error('Supabase devolvió un orden diferente al solicitado.');
+     // Se verifica con una lectura fresca, no con la caché del administrador.
+     const read=await sbRequest('/rest/v1/site_settings?select=id,content&id=eq.'+encodeURIComponent(st.id),{auth:true});
+     const saved=read?.[0]?.content||{};
+     if(!same(saved.productDisplayOrder,content.productDisplayOrder)||
+        !same(saved.catalogDisplayOrder,content.catalogDisplayOrder)||
+        !same(saved.productDisplayOrderBySize,content.productDisplayOrderBySize))
+       throw Error('No se pudo comprobar la persistencia del orden.');
+     kokosPublicOrder.products=[...globalOrder.products];
+     kokosPublicOrder.catalogs=[...globalOrder.catalogs];
+     window.kokosV127PersistedSizes=JSON.parse(JSON.stringify(sizeOrders));
+     originalGlobal={products:[...globalOrder.products],catalogs:[...globalOrder.catalogs]};
+     originalSizes=JSON.parse(JSON.stringify(sizeOrders));
+     kokosApplyOrder();sync();render(false);
+     alert('Orden guardado y verificado en BORRADOR. Las tallas conservan su propio orden; puedes seguir añadiendo productos o hacer más cambios. Para mostrarlos al público, pulsa PUBLICAR TODOS LOS CAMBIOS.');
+   }catch(e){alert('No se pudo guardar el orden: '+e.message);}
+   finally{
+     busy=false;const b=document.querySelector('.kokos-organizer-toolbar button.blue');
+     if(b){b.disabled=!changed();b.textContent='GUARDAR TODO EL ORDEN EN BORRADOR';}
+   }
+ };
+ // Al recargar o editar productos, conservar el borrador guardado, no crear órdenes aleatorios.
+ const oldLoad=loadCloud;
+ loadCloud=async function(...args){
+   const result=await oldLoad(...args);
+   if(window.kokosCloudReady){
+     try{
+       const settings=await sbTable('site_settings');
+       window.kokosV127PersistedSizes=settings[0]?.content?.productDisplayOrderBySize||{};
+       if(kokosOrganizeMode&&isLogged()){
+         if(active&&changed())normalize();
+         else init();
+         sync();
+       }
+       // Refrescar también la tienda pública tras descargar las listas de cada talla.
+       render(false);
+     }catch(e){console.warn('No se pudo cargar el orden por tallas',e);}
+   }
+   return result;
+ };
+ // Conservar también cambios pendientes al cambiar entre Stock y Bajo pedido.
+ document.addEventListener('click',function(ev){
+   const nav=ev.target.closest?.('.admin-nav button');
+   if(nav&&nav.getAttribute('onclick')?.includes('adminTab='))capture();
+ },true);
+ // En páginas de producto público y vista previa, aplica el orden exacto de su talla.
+ const previousTiles=tiles;
+ tiles=function(items,kind){
+   if(kind==='product'){
+     const route=decodeURIComponent(location.hash.slice(1)||'home');
+     const match=route.match(/^catalog\/(player|retro)\/(S|M|L|XL|2XL)$/);
+     const bySize=window.kokosV127PersistedSizes||{};
+     if(match){
+       const order=bySize[sizeKey(match[1],match[2])];
+       if(Array.isArray(order)){
+         const rank=new Map(order.map((id,i)=>[String(id),i]));
+         items=[...items].sort((a,b)=>(rank.get(String(a.id))??999999)-(rank.get(String(b.id))??999999));
+       }
+     }
+   }
+   return previousTiles(items,kind);
+ };
+ // Public-facing navigation only. No product image data or stock is changed.
+ function enhanceCatalogButtons(){
+   const route=decodeURIComponent(location.hash.slice(1)||'home');
+   if(route==='home'){
+     document.querySelectorAll('#app .content .split > button.tile.feature').forEach((card,i)=>{
+       if(i>1)return;
+       card.classList.add('kokos-v123-home-access');
+       const small=card.querySelector('.info small');
+       if(small)small.textContent=i===0?'VER CATÁLOGO PLAYER →':'VER CATÁLOGO RETRO / FAN →';
+     });
+   }
+   if(route==='stock'){
+     document.querySelectorAll('#app button.tile.feature').forEach(card=>{
+       const title=(card.querySelector('.info strong')?.textContent||'').toUpperCase();
+       const label=title.includes('PLAYER')?'VER PLAYER':title.includes('RETRO')?'VER RETRO / FAN':title.includes('VARIOS')?'VER VARIOS':null;
+       if(!label)return;
+       card.classList.add('kokos-v123-stock-access');
+       const info=card.querySelector('.info');
+       if(info&&!info.querySelector('.kokos-v123-stock-cta'))info.insertAdjacentHTML('beforeend','<span class="kokos-v123-stock-cta">'+label+' →</span>');
+     });
+   }
+ }
+ const beforeRender=render;
+ render=function(...args){const result=beforeRender(...args);enhanceCatalogButtons();return result;};
+ // Show a clear reminder in the existing organizer; no extra save is required between sizes.
+ const beforeView=kokosOrganizerView;
+ kokosOrganizerView=function(){
+   return beforeView().replace('GUARDAR ORDEN EN BORRADOR</button>','GUARDAR TODO EL ORDEN EN BORRADOR</button>')
+     .replace('Privado · Edita productos desde su foto.','Privado · Organiza varias tallas y categorías sin guardar entre ellas. Al finalizar, guarda todo junto. Edita productos desde su foto.');
+ };
+ enhanceCatalogButtons();
+})();
+</script>
+
+<style>
+/* V124: pulido visual de accesos y botón volver. No toca lógica, carrito ni promociones. */
+#app .page-back{display:inline-flex!important;align-items:center!important;gap:8px!important;padding:12px 16px!important;border:2px solid #ffc400!important;border-radius:14px!important;background:linear-gradient(135deg,#0b2f63 0%,#1656a8 100%)!important;color:#fff!important;font-weight:900!important;letter-spacing:.02em!important;box-shadow:0 10px 24px #00245722,inset 0 1px 0 #ffffff22!important;transition:transform .18s ease,box-shadow .18s ease,background .18s ease!important;text-decoration:none!important}
+#app .page-back:hover{transform:translateY(-1px)!important;box-shadow:0 12px 28px #00245730,inset 0 1px 0 #ffffff30!important;background:linear-gradient(135deg,#11458f 0%,#0b3568 100%)!important;text-decoration:none!important}
+#app .page-back:active{transform:translateY(0)!important}
+
+#app .kokos-v123-home-access{position:relative!important;overflow:hidden!important;min-height:190px!important;aspect-ratio:1.82/1!important;padding:24px 22px!important;gap:16px!important;border-radius:18px!important;background:radial-gradient(circle at 18% 18%,rgba(255,255,255,.22),transparent 24%),radial-gradient(circle at 82% 20%,rgba(255,196,0,.18),transparent 22%),linear-gradient(145deg,#3b7cff 0%,#2f6eed 32%,#113f85 68%,#051d3a 100%)!important;box-shadow:0 16px 34px #00234f20,inset 0 1px 0 #ffffff22!important}
+#app .kokos-v123-home-access:nth-child(2){background:radial-gradient(circle at 18% 18%,rgba(255,255,255,.18),transparent 24%),radial-gradient(circle at 82% 22%,rgba(255,196,0,.16),transparent 22%),linear-gradient(145deg,#1b5fd8 0%,#0f4bab 36%,#082f63 72%,#03162d 100%)!important}
+#app .kokos-v123-home-access:after{content:'';position:absolute;inset:0!important;background:linear-gradient(180deg,rgba(255,255,255,.06) 0%,rgba(255,255,255,0) 28%,rgba(0,0,0,.20) 100%)!important;pointer-events:none}
+#app .kokos-v123-home-access:before{content:'';position:absolute;right:-8%;bottom:-22%;width:54%;height:88%;background:radial-gradient(circle,rgba(255,196,0,.26) 0%,rgba(255,196,0,0) 68%);pointer-events:none;filter:blur(1px)}
+#app .kokos-v123-home-access .info{position:relative!important;z-index:1!important;width:100%!important}
+#app .kokos-v123-home-access .info strong{font-size:clamp(20px,2.4vw,32px)!important;line-height:1.06!important;letter-spacing:.01em!important;color:#fff!important;text-transform:uppercase!important;text-shadow:0 3px 16px #00152dcc!important}
+#app .kokos-v123-home-access .info small{position:relative!important;overflow:hidden!important;display:inline-flex!important;justify-content:center!important;align-items:center!important;align-self:center!important;min-width:min(100%,290px)!important;min-height:48px!important;padding:12px 22px!important;border-radius:12px!important;background:linear-gradient(180deg,#ffd43a 0%,#ffc400 100%)!important;color:#071e36!important;font-size:clamp(12px,1.15vw,16px)!important;font-weight:950!important;letter-spacing:.02em!important;box-shadow:0 5px 0 #ca9600,0 14px 28px #ffc40030!important}
+#app .kokos-v123-home-access .info small:after{content:'';position:absolute;inset:-40% auto -40% -22%;width:22%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,#ffffffbf,transparent);animation:k124shine 4.8s ease-in-out infinite}
+
+#app .kokos-v123-stock-access{position:relative!important;border-radius:16px!important;overflow:hidden!important;box-shadow:0 10px 26px #001f4214!important}
+#app .kokos-v123-stock-access img{filter:brightness(.64) saturate(.95) contrast(1.02)!important}
+#app .kokos-v123-stock-access:hover img{transform:scale(1.04)!important}
+#app .kokos-v123-stock-access:after{content:'';position:absolute;inset:0!important;background:linear-gradient(180deg,rgba(5,25,52,.18) 0%,rgba(5,25,52,.42) 48%,rgba(5,25,52,.76) 100%)!important;pointer-events:none}
+#app .kokos-v123-stock-access .info{position:relative!important;z-index:1!important;display:flex!important;flex-direction:column!important;justify-content:flex-end!important;align-items:flex-start!important;height:100%!important;padding:18px!important;gap:8px!important;pointer-events:none!important}
+#app .kokos-v123-stock-access .info strong{font-size:clamp(22px,2vw,30px)!important;line-height:1.02!important;text-shadow:0 3px 14px #00152dcc!important}
+#app .kokos-v123-stock-access .info small{font-size:clamp(13px,1vw,16px)!important;color:#f3f7ff!important;text-shadow:0 2px 10px #00152dcc!important}
+#app .kokos-v123-stock-access .kokos-v123-stock-cta{position:relative!important;z-index:1!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;align-self:flex-start!important;min-width:190px!important;margin-top:12px!important;padding:12px 20px!important;border-radius:12px!important;background:linear-gradient(180deg,#ffd43a 0%,#ffc400 100%)!important;color:#071e36!important;font-size:clamp(12px,1vw,15px)!important;font-weight:950!important;line-height:1.15!important;letter-spacing:.02em!important;text-shadow:none!important;box-shadow:0 5px 0 #ca9600,0 16px 28px #001a3340!important}
+
+@keyframes k124shine{0%,75%,100%{transform:translateX(0) skewX(-20deg);opacity:0}8%{opacity:.88}28%{transform:translateX(520%) skewX(-20deg);opacity:.18}}
+
+@media(max-width:700px){
+ #app .page-back{padding:10px 14px!important;border-radius:12px!important;font-size:13px!important}
+ #app .kokos-v123-home-access{min-height:0!important;aspect-ratio:2.22/1!important;padding:16px 14px!important;gap:10px!important;border-radius:16px!important}
+ #app .kokos-v123-home-access .info{gap:10px!important}
+ #app .kokos-v123-home-access .info strong{font-size:clamp(16px,6vw,24px)!important;text-align:center!important}
+ #app .kokos-v123-home-access .info small{min-width:0!important;width:auto!important;max-width:90%!important;min-height:42px!important;padding:10px 16px!important;font-size:13px!important;border-radius:11px!important}
+ #app .kokos-v123-stock-access .info{padding:16px!important;gap:7px!important}
+ #app .kokos-v123-stock-access .info strong{font-size:clamp(18px,6vw,28px)!important}
+ #app .kokos-v123-stock-access .info small{font-size:13px!important}
+ #app .kokos-v123-stock-access .kokos-v123-stock-cta{align-self:center!important;min-width:0!important;width:auto!important;max-width:90%!important;padding:11px 18px!important;font-size:13px!important;border-radius:11px!important}
+}
+</style>
+
+<!-- V125: solo alinear al centro los tres accesos a catalogos en telefono. -->
+<style>
+@media (max-width:700px){
+ #app button.tile.feature.kokos-v123-stock-access{align-items:stretch!important}
+ #app button.tile.feature.kokos-v123-stock-access .info{width:100%!important;height:auto!important;min-height:100%!important;padding:18px 20px!important;margin:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:12px!important;text-align:center!important;box-sizing:border-box!important}
+ #app button.tile.feature.kokos-v123-stock-access .info strong,
+ #app button.tile.feature.kokos-v123-stock-access .info small{display:block!important;width:100%!important;margin:0!important;text-align:center!important}
+ #app button.tile.feature.kokos-v123-stock-access .kokos-v123-stock-cta{align-self:center!important;margin:7px auto 0!important;text-align:center!important}
 }
 </style>
 </body></html>
